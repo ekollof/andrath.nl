@@ -11,7 +11,7 @@ title="$1"
 
 # Generate filename from title (lowercase, replace spaces with hyphens)
 # Using OpenBSD-compatible tr syntax without character classes
-slug=$(echo "$title" | tr 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' 'abcdefghijklmnopqrstuvwxyz' | sed 's/[^a-z0-9]/-/g; s/--*/-/g; s/^-//; s/-$//')
+slug=$(printf '%s\n' "$title" | LC_ALL=C tr 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' 'abcdefghijklmnopqrstuvwxyz' | LC_ALL=C sed 's/[^a-z0-9]/-/g; s/--*/-/g; s/^-//; s/-$//')
 
 # Guard against an empty or degenerate slug (e.g. all non-ASCII title)
 if [ -z "$slug" ] || [ "$slug" = "-" ]; then
@@ -29,20 +29,24 @@ if [ -f "$filepath" ]; then
     exit 1
 fi
 
-# Get author from passwd info (OpenBSD-compatible alternative to getent)
-if [ -f /etc/passwd ]; then
-    author=$(grep "^${USER}:" /etc/passwd | cut -d: -f5 | cut -d, -f1)
-    [ -z "$author" ] && author="$USER"
+# Get author from passwd info. USER is unset in some environments
+# (cron, env -i), so fall back to the login name from id -un.
+user_name="${USER:-$(id -un 2>/dev/null)}"
+if [ -n "$user_name" ] && [ -f /etc/passwd ]; then
+    author=$(grep "^${user_name}:" /etc/passwd | cut -d: -f5 | cut -d, -f1)
+    [ -z "$author" ] && author="$user_name"
 else
-    author="$USER"
+    author="$user_name"
 fi
 
-# Get current date and time in the desired format
-date=$(LC_ALL=en_US.UTF-8 date "+%B %d, %Y %H:%M:%S")
+# Get current date and time in the desired format.
+# LC_ALL=C gives English month names on every system; the C locale
+# always exists, unlike named locales which may not be installed.
+date=$(LC_ALL=C date "+%B %d, %Y %H:%M:%S")
 
 # Prompt for tags
 printf "Enter tags (comma-separated, e.g. openbsd, unix): "
-read tags_input
+read -r tags_input
 
 # Ensure posts/ directory exists
 mkdir -p posts
@@ -71,7 +75,7 @@ editor=${EDITOR:-vi}
 # Prompt to open the file
 echo "Created new post: $filepath"
 printf "Would you like to open it in %s now? (y/n): " "$editor"
-read answer
+read -r answer
 case "$answer" in
     [Yy]*)
         "$editor" "$filepath"

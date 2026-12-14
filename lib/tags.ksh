@@ -35,7 +35,7 @@ build_tags() {
         done < tag.data
 
         : > "tag_list_${_tag}.tmp"
-        sort -r "tag_posts_${_tag}.tmp" | while IFS='|' read -r _sd _hf _ti _da; do
+        LC_ALL=C sort -r "tag_posts_${_tag}.tmp" | while IFS='|' read -r _sd _hf _ti _da; do
             printf '<li><a href="/%s">%s</a> - %s</li>\n' \
                 "$(echo "$_hf" | sed 's|public/||')" "$_ti" "$_da" >> "tag_list_${_tag}.tmp"
         done

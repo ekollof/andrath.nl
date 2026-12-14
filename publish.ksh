@@ -64,13 +64,17 @@ TIMESTAMP=$(date +%s)
 # ---------------------------------------------------------------------------
 # Collect source files
 # ---------------------------------------------------------------------------
-set -- posts/*.ms
 posts=""
-i=1; while [ $i -le $# ]; do eval posts=\"\$posts \$$i\"; i=$((i+1)); done
+for post in posts/*.ms; do
+    [ -f "$post" ] || continue
+    posts="$posts $post"
+done
 
-set -- pages/*.ms
 pages=""
-i=1; while [ $i -le $# ]; do eval pages=\"\$pages \$$i\"; i=$((i+1)); done
+for page in pages/*.ms; do
+    [ -f "$page" ] || continue
+    pages="$pages $page"
+done
 
 # ---------------------------------------------------------------------------
 # 1. Static assets + vars.css
@@ -80,7 +84,7 @@ build_assets
 # ---------------------------------------------------------------------------
 # 2. Sidebar HTML (needed by pages, posts, tags, archives)
 # ---------------------------------------------------------------------------
-build_sidebar pages
+build_sidebar "$pages"
 
 # ---------------------------------------------------------------------------
 # 3. Static pages (bio, contact, …)
@@ -107,7 +111,7 @@ for post in $posts; do
     parse_date_line "$_dl" _sy _smo _sd _st
     echo "$_sy-$_smo-$_sd $_st|$post" >> posts.order.unsorted
 done
-sort posts.order.unsorted > posts.order
+LC_ALL=C sort posts.order.unsorted > posts.order
 rm -f posts.order.unsorted
 
 sorted_posts=""

@@ -32,7 +32,7 @@ build_archives() {
         done < archive.data
 
         : > "archive_list_${_yr}.tmp"
-        sort -r "archive_posts_${_yr}.tmp" | while IFS='|' read -r _sd _hf _ti _da; do
+        LC_ALL=C sort -r "archive_posts_${_yr}.tmp" | while IFS='|' read -r _sd _hf _ti _da; do
             printf '<li><a href="/%s">%s</a> - %s</li>\n' \
                 "$(echo "$_hf" | sed 's|public/||')" "$_ti" "$_da" >> "archive_list_${_yr}.tmp"
         done
@@ -64,7 +64,7 @@ build_archives() {
         done < archive.data
 
         : > "archive_list_${_ym}.tmp"
-        sort -r "archive_posts_${_ym}.tmp" | while IFS='|' read -r _sd _hf _ti _da; do
+        LC_ALL=C sort -r "archive_posts_${_ym}.tmp" | while IFS='|' read -r _sd _hf _ti _da; do
             printf '<li><a href="/%s">%s</a> - %s</li>\n' \
                 "$(echo "$_hf" | sed 's|public/||')" "$_ti" "$_da" >> "archive_list_${_ym}.tmp"
         done

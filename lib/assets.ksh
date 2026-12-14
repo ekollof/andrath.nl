@@ -8,7 +8,7 @@ build_assets() {
     # -------------------------------------------------------------------------
     mkdir -p public/css public/js public/images public/fonts
 
-    for _file in $(find static/ -type f -print); do
+    find static/ -type f -print | while IFS= read -r _file; do
         _ext="${_file##*.}"
         case "$_ext" in
             css)                cp "$_file" public/css/ ;;
@@ -46,13 +46,12 @@ build_assets() {
 }
 
 # ---------------------------------------------------------------------------
-# build_sidebar pages_var
+# build_sidebar pages
 # Builds temp_sidebar_html from static page titles + sidebar.links.
-# pages_var is the name of the variable holding the space-separated page list.
+# pages is the space-separated list of page .ms files.
 # ---------------------------------------------------------------------------
 build_sidebar() {
-    _bs_pages_var="$1"
-    eval "_bs_pages=\$$_bs_pages_var"
+    _bs_pages="$1"
 
     sidebar_html='        <div class="sidebar-link"><span class="fa fa-terminal"></span> <a href="/index.html">Home</a></div>'
 

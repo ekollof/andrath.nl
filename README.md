@@ -19,6 +19,7 @@ A minimalist static blog generator built with groff on OpenBSD. Posts are writte
 - OpenBSD (or another UNIX-like system with a compatible `ksh` and `groff`).
 - **groff** — install with `doas pkg_add groff` on OpenBSD.
 - **Perl** — for `preprocess-code.pl` and `normalize-html.pl` (pre-installed on OpenBSD).
+- **Python 3** — only for the local dev server (`serve.py`); install with `doas pkg_add python3` on OpenBSD.
 - A web server to serve `public/` (e.g. OpenBSD `httpd`, nginx, Apache).
 
 ## Directory Structure
@@ -99,7 +100,7 @@ FontAwesome 4 icon names — see [fontawesome.com/v4](https://fontawesome.com/v4
 ./newpost.ksh "My Post Title"
 ```
 
-This creates `posts/my-post-title.ms` with your name (from GECOS), the current date in English (`LC_ALL=en_US.UTF-8` is enforced so month names are always English regardless of your locale), and prompts to open it in `$EDITOR`.
+This creates `posts/my-post-title.ms` with your name (from GECOS), the current date in English (`LC_ALL=C` is enforced so month names are always English regardless of your locale, and no named locale needs to exist), and prompts to open it in `$EDITOR`.
 
 ### Manually
 

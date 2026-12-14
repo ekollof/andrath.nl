@@ -12,10 +12,10 @@ build_feeds() {
     : > rss.items
     : > atom.entries
 
-    BUILD_DATE=$(LC_ALL=en_US.UTF-8 date "+%a, %d %b %Y %H:%M:%S +0000")
-    ATOM_DATE=$(LC_ALL=en_US.UTF-8 date "+%Y-%m-%dT%H:%M:%SZ")
+    BUILD_DATE=$(LC_ALL=C TZ=UTC date "+%a, %d %b %Y %H:%M:%S +0000")
+    ATOM_DATE=$(LC_ALL=C TZ=UTC date "+%Y-%m-%dT%H:%M:%SZ")
 
-    sort -r posts.list.unsorted | while IFS='|' read -r _sortable _htmlfile _title _date _author _summary; do
+    LC_ALL=C sort -r posts.list.unsorted | while IFS='|' read -r _sortable _htmlfile _title _date _author _summary; do
         printf '<li><a href="%s">%s</a> - %s</li>\n' \
             "$(echo "$_htmlfile" | sed 's|public/||')" "$_title" "$_date" >> posts.list
 
@@ -24,7 +24,7 @@ build_feeds() {
         _dy=$(echo "$_sortable" | cut -c9-10)
         _tm=$(echo "$_sortable" | cut -c12-19)
         num_to_month_abbr "$_mo" _mon
-        _dow=$(LC_ALL=en_US.UTF-8 date -j -f "%Y-%m-%d" "${_yr}-${_mo}-${_dy}" "+%a" 2>/dev/null || echo "Mon")
+        weekday_abbr "$_yr" "$_mo" "$_dy" _dow
         rss_date="$_dow, $_dy $_mon $_yr $_tm +0000"
         atom_date="${_yr}-${_mo}-${_dy}T${_tm}Z"
 

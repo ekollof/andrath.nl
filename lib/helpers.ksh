@@ -27,9 +27,9 @@ parse_date_line() {
     _pdl_yr_var="${2:-_yr}"; _pdl_mo_var="${3:-_mo}"
     _pdl_dy_var="${4:-_dy}"; _pdl_tm_var="${5:-_tm}"
 
-    _pdl_last=$(echo "$_pdl_line" | awk '{print $NF}')
-    if echo "$_pdl_last" | grep -qE '^[0-2][0-9]:[0-5][0-9]:[0-5][0-9]$'; then
-        _pdl_date=$(echo "$_pdl_line" | awk '{$NF=""; sub(/ *$/, ""); print}')
+    _pdl_last=$(printf '%s\n' "$_pdl_line" | awk '{print $NF}')
+    if printf '%s\n' "$_pdl_last" | grep -qE '^[0-2][0-9]:[0-5][0-9]:[0-5][0-9]$'; then
+        _pdl_date=$(printf '%s\n' "$_pdl_line" | awk '{$NF=""; sub(/ *$/, ""); print}')
         _pdl_time="$_pdl_last"
     else
         _pdl_date="$_pdl_line"; _pdl_time="00:00:00"
@@ -41,9 +41,9 @@ parse_date_line() {
         return
     fi
 
-    _pdl_mn=$(echo "$_pdl_date" | awk '{print $1}')
-    _pdl_d=$(echo "$_pdl_date"  | awk '{print $2}' | tr -d ',')
-    _pdl_y=$(echo "$_pdl_date"  | awk '{print $3}')
+    _pdl_mn=$(printf '%s\n' "$_pdl_date" | awk '{print $1}')
+    _pdl_d=$(printf '%s\n' "$_pdl_date"  | awk '{print $2}' | tr -d ',')
+    _pdl_y=$(printf '%s\n' "$_pdl_date"  | awk '{print $3}')
     [ "${#_pdl_d}" -eq 1 ] && _pdl_d="0$_pdl_d"
     month_to_num "$_pdl_mn" _pdl_mnum
     eval "$_pdl_yr_var=$_pdl_y"; eval "$_pdl_mo_var=$_pdl_mnum"
@@ -99,4 +99,28 @@ num_to_month_abbr() {
         11) eval "$_nma_var=Nov" ;; 12) eval "$_nma_var=Dec" ;;
         *)  eval "$_nma_var=Jan" ;;
     esac
+}
+
+# ---------------------------------------------------------------------------
+# weekday_abbr "2026" "03" "04" varname
+# Sets varname to the 3-letter English weekday abbreviation ("Wed").
+# Computed arithmetically (Sakamoto's algorithm) in awk, with the
+# zero-padded inputs coerced to numbers first (+0, decimal), so no
+# non-portable date(1) extensions are needed and values such as
+# "08"/"09" are safe. Invalid dates (e.g. 0000-00-00) yield "Mon",
+# matching the previous fallback.
+# ---------------------------------------------------------------------------
+weekday_abbr() {
+    _wa_y="$1"; _wa_m="$2"; _wa_d="$3"; _wa_var="${4:-_dow}"
+    _wa_dow=$(awk -v y="$_wa_y" -v m="$_wa_m" -v d="$_wa_d" '
+        BEGIN {
+            y += 0; m += 0; d += 0
+            if (y <= 0 || m < 1 || m > 12 || d < 1 || d > 31) { print "Mon"; exit }
+            t[1]=0; t[2]=3; t[3]=2; t[4]=5; t[5]=0;  t[6]=3
+            t[7]=5; t[8]=1; t[9]=4; t[10]=6; t[11]=2; t[12]=4
+            split("Sun Mon Tue Wed Thu Fri Sat", n, " ")
+            yy = y; if (m < 3) yy--
+            print n[(yy + int(yy/4) - int(yy/100) + int(yy/400) + t[m] + d) % 7 + 1]
+        }')
+    eval "$_wa_var=$_wa_dow"
 }
