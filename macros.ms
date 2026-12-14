@@ -33,7 +33,7 @@ Denote something as a unix command
 .COMMENT
 
 .de CMD
-.B "\\f[CW]\\$1\\f[]"
+.B "\\f[CR]\\$1\\f[]"
 ..
 
 .ig COMMENT

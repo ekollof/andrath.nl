@@ -57,14 +57,20 @@ parse_date_line() {
 process_ms() {
     _pm_src="$1"; _pm_out="$2"
     perl preprocess-code.pl "$_pm_src" > temp_preprocessed.ms
-    groff -ms -mwww -Thtml -k -K utf-8 temp_preprocessed.ms > temp_groff.html
+    # groff's www macros emit unconditional ".tm www-width is ..." trace
+    # lines for every image; filter those out but keep real diagnostics.
+    if ! groff -ms -mwww -Thtml -k -K utf-8 temp_preprocessed.ms > temp_groff.html 2>temp_groff.err; then
+        cat temp_groff.err >&2
+        exit 1
+    fi
+    grep -v '^www-' temp_groff.err >&2 || :
     perl normalize-html.pl temp_groff.html > temp_normalized.html
     sed -n '/<body>/,/<\/body>/p' temp_normalized.html \
     | sed -e '1d' -e '$d' \
           -e '/<h1 align="center">/d' \
           -e 's|<p\(.*\)>\(.*\)</p>|<p\1 data-text="\2">\2</p>|g' \
     > "$_pm_out"
-    rm -f temp_preprocessed.ms temp_groff.html temp_normalized.html
+    rm -f temp_preprocessed.ms temp_groff.html temp_normalized.html temp_groff.err
 }
 
 # ---------------------------------------------------------------------------
