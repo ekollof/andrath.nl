@@ -30,6 +30,11 @@
 
     var ctx = canvas.getContext('2d');
 
+    // Users who prefer reduced motion get a static screen: no bands,
+    // flicker or jitter spawns, and the scanline does not roll.
+    var reducedMotion = !!(window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
     // Offscreen canvas used to accumulate phosphor ghost trails.
     // Each frame we draw the ghost buffer back at low opacity (decay),
     // then add the new scanline bright-spot on top. Result: pixels
@@ -65,7 +70,7 @@
 
     // Rolling bright scanline (very faint, slow)
     var rollY     = 0;
-    var rollSpeed = 0.4; // px per frame
+    var rollSpeed = 0.25; // px per frame
 
     // -------------------------------------------------------------------------
     // Helpers
@@ -81,24 +86,24 @@
     // Spawn events (called on a stochastic timer each frame)
     // -------------------------------------------------------------------------
 
-    // Average interval between noise band events: ~8 seconds
-    var BAND_RATE    = 1 / (8 * 60);
-    // Average interval between flicker events: ~20 seconds
-    var FLICKER_RATE = 1 / (20 * 60);
-    // Average interval between jitter events: ~15 seconds
-    var JITTER_RATE  = 1 / (15 * 60);
+    // Average interval between noise band events: ~20 seconds
+    var BAND_RATE    = 1 / (20 * 60);
+    // Average interval between flicker events: ~40 seconds
+    var FLICKER_RATE = 1 / (40 * 60);
+    // Average interval between jitter events: ~30 seconds
+    var JITTER_RATE  = 1 / (30 * 60);
 
     function maybeSpawnBand() {
-        if (Math.random() > BAND_RATE) return;
-        // 1-3 bands in a cluster
-        var count = randInt(1, 3);
+        if (reducedMotion || Math.random() > BAND_RATE) return;
+        // 1-2 bands in a cluster
+        var count = randInt(1, 2);
         var baseY = rand(0, H);
         for (var i = 0; i < count; i++) {
-            var life = randInt(4, 18);
+            var life = randInt(3, 10);
             bands.push({
                 y:       baseY + rand(-20, 20),
-                height:  rand(1, 6),
-                alpha:   rand(0.04, 0.12),
+                height:  rand(1, 4),
+                alpha:   rand(0.02, 0.06),
                 life:    life,
                 maxLife: life,
             });
@@ -106,17 +111,17 @@
     }
 
     function maybeSpawnFlicker() {
-        if (flickerAlpha > 0 || Math.random() > FLICKER_RATE) return;
+        if (reducedMotion || flickerAlpha > 0 || Math.random() > FLICKER_RATE) return;
         // Dip brightness by overlaying a dark semi-transparent rect
-        flickerTarget = rand(0.05, 0.18);
-        flickerTimer  = randInt(2, 6);
+        flickerTarget = rand(0.02, 0.06);
+        flickerTimer  = randInt(2, 4);
     }
 
     function maybeSpawnJitter() {
-        if (jitterActive || Math.random() > JITTER_RATE) return;
+        if (reducedMotion || jitterActive || Math.random() > JITTER_RATE) return;
         jitterActive = true;
-        jitterTarget = rand(-3, 3);
-        jitterTimer  = randInt(3, 10);
+        jitterTarget = rand(-1, 1);
+        jitterTimer  = randInt(2, 5);
     }
 
     // -------------------------------------------------------------------------
@@ -129,20 +134,22 @@
         // 1. Decay the ghost buffer: overdraw it with a near-opaque black rect
         //    so previous content fades toward black each frame.
         ghostCtx.globalCompositeOperation = 'source-over';
-        ghostCtx.fillStyle = 'rgba(0,0,0,0.18)'; // decay rate: ~18% per frame
+        ghostCtx.fillStyle = 'rgba(0,0,0,0.30)'; // decay rate: ~30% per frame
         ghostCtx.fillRect(0, 0, W, H);
 
         // --- Rolling faint bright scanline (phosphor sweep) ---
-        rollY = (rollY + rollSpeed) % H;
+        if (!reducedMotion) rollY = (rollY + rollSpeed) % H;
         var rollGrad = ctx.createLinearGradient(0, rollY - 6, 0, rollY + 6);
         rollGrad.addColorStop(0,   'rgba(51,255,51,0)');
-        rollGrad.addColorStop(0.5, 'rgba(51,255,51,0.03)');
+        rollGrad.addColorStop(0.5, 'rgba(51,255,51,0.015)');
         rollGrad.addColorStop(1,   'rgba(51,255,51,0)');
 
         // 2. Paint the current scanline bright-spot onto the ghost buffer.
-        ghostCtx.globalCompositeOperation = 'screen';
-        ghostCtx.fillStyle = rollGrad;
-        ghostCtx.fillRect(0, rollY - 6, W, 12);
+        if (!reducedMotion) {
+            ghostCtx.globalCompositeOperation = 'screen';
+            ghostCtx.fillStyle = rollGrad;
+            ghostCtx.fillRect(0, rollY - 6, W, 12);
+        }
 
         // 3. Composite the ghost buffer onto the main canvas at full opacity.
         ctx.globalCompositeOperation = 'source-over';
@@ -150,8 +157,10 @@
         ctx.drawImage(ghostCanvas, 0, 0);
 
         // Draw the current scanline on the main canvas too (so it's crisp).
-        ctx.fillStyle = rollGrad;
-        ctx.fillRect(0, rollY - 6, W, 12);
+        if (!reducedMotion) {
+            ctx.fillStyle = rollGrad;
+            ctx.fillRect(0, rollY - 6, W, 12);
+        }
 
         // --- Noise bands ---
         maybeSpawnBand();

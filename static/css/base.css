@@ -518,18 +518,18 @@ a:hover {
 /* Terminal boot-up animation - Much more subtle */
 @keyframes bootup {
     0% { opacity: 0; }
-    10% { opacity: 0.7; }
-    15% { opacity: 0.9; }
-    20% { opacity: 0.7; }
-    25% { opacity: 0.9; }
-    30% { opacity: 0.7; }
-    35% { opacity: 0.9; }
+    10% { opacity: 0.85; }
+    15% { opacity: 0.95; }
+    20% { opacity: 0.85; }
+    25% { opacity: 0.95; }
+    30% { opacity: 0.85; }
+    35% { opacity: 0.95; }
     40% { opacity: 1; }
     100% { opacity: 1; }
 }
 
 body {
-    animation: bootup 2s ease-in-out; /* Slower animation - 2s instead of 1.5s */
+    animation: bootup 1.2s ease-in-out;
 }
 
 /* Comments (giscus) */
@@ -594,5 +594,13 @@ body {
     .navigation {
         left: 0;
         padding: 10px;
+    }
+}
+
+/* Reduced motion: no scanline drift, no boot-up flicker */
+@media (prefers-reduced-motion: reduce) {
+    body,
+    body::before {
+        animation: none;
     }
 }
