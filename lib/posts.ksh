@@ -27,8 +27,11 @@ build_posts() {
         num_to_month_name "$month" _mname
         if [ "$year" = "0000" ]; then
             display_date="No Date"
-        else
+        elif [ "$month" = "00" ] || [ "$day" = "00" ]; then
             display_date="$_mname $day, $year"
+        else
+            weekday_abbr "$year" "$month" "$day" _dow
+            display_date="$_dow, $_mname $day, $year"
         fi
 
         sortable_date="$year-$month-$day $time"
