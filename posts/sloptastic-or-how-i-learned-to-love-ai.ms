@@ -38,7 +38,7 @@ less.
 .PP
 I'm still not completely hands off with agents. Claude still likes to make
 shortcuts and implement dirty hacks. Grok likes to paper over issues instead of
-fixing root causes. ChatGPT goes off into tangents sometimes. Gemnini... is
+fixing root causes. ChatGPT goes off into tangents sometimes. Gemini... is
 gemini. 
 .PP
 The fact is that LLMs made me 10x as productive. If you see my github, I've
