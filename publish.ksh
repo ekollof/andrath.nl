@@ -130,9 +130,10 @@ total_sorted=$(wc -l < posts.sorted | tr -d ' ')
 build_posts
 
 # ---------------------------------------------------------------------------
-# 7. Feeds, index page, sitemap
+# 7. Year/month archive pages (before feeds, so their URLs are appended
+#    to sitemap.urls before feeds.ksh consumes and removes it)
 # ---------------------------------------------------------------------------
-build_feeds
+build_archives
 
 # ---------------------------------------------------------------------------
 # 8. Per-tag index pages
@@ -140,9 +141,9 @@ build_feeds
 build_tags
 
 # ---------------------------------------------------------------------------
-# 9. Year/month archive pages
+# 9. Feeds, index page, sitemap
 # ---------------------------------------------------------------------------
-build_archives
+build_feeds
 
 # ---------------------------------------------------------------------------
 # Cleanup

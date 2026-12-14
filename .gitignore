@@ -1,1 +1,20 @@
 public
+# Build intermediates, regenerated on every publish.ksh run. sitemap.urls
+# is truncated at the start of the build, appended to by pages/posts/
+# archives, consumed by feeds.ksh for public/sitemap.xml, then removed.
+sitemap.urls
+temp_*
+posts.list
+posts.list.unsorted
+posts.order
+posts.order.unsorted
+posts.sorted
+rss.items
+atom.entries
+rss_content_*
+tag.data
+archive.data
+tag_posts_*.tmp
+tag_list_*.tmp
+archive_posts_*.tmp
+archive_list_*.tmp
