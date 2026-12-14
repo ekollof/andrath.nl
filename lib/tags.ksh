@@ -1,5 +1,5 @@
 # lib/tags.ksh — generate per-tag index pages
-# Sourced by publish.ksh; relies on globals: BLOG_NAME, TIMESTAMP,
+# Sourced by publish.ksh; relies on globals: BLOG_NAME, SITE_URL, TIMESTAMP,
 # temp_sidebar_html already written.
 # Reads: tag.data (written by posts.ksh).
 # Writes: public/tags/<tag>.html.
@@ -42,6 +42,7 @@ build_tags() {
 
         sed \
             -e "s|{{BLOG_NAME}}|$BLOG_NAME|g" \
+            -e "s|{{SITE_URL}}|$SITE_URL|g" \
             -e "s|{{TAG}}|$_tag|g" \
             -e "s|{{TIMESTAMP}}|$TIMESTAMP|g" \
             -e "/{{SIDEBAR_HTML}}/r temp_sidebar_html" -e "/{{SIDEBAR_HTML}}/d" \

@@ -39,6 +39,8 @@ build_pages() {
         # Source view
         sed \
             -e "s|{{BLOG_NAME}}|$BLOG_NAME|g" \
+            -e "s|{{SITE_URL}}|$SITE_URL|g" \
+            -e "s|{{PAGE_URL}}|$SITE_URL/${_pg_base}_source.html|g" \
             -e "s|{{TITLE}}|$_pg_title (Source)|g" \
             -e "s|{{AUTHOR}}||g" -e "s|{{DATE}}||g" \
             -e "s|{{PAGE_TYPE}}|source-page|g" -e "s|{{TIMESTAMP}}|$TIMESTAMP|g" \
@@ -50,6 +52,8 @@ build_pages() {
         # Page itself
         sed \
             -e "s|{{BLOG_NAME}}|$BLOG_NAME|g" \
+            -e "s|{{SITE_URL}}|$SITE_URL|g" \
+            -e "s|{{PAGE_URL}}|$SITE_URL/${_pg_base}.html|g" \
             -e "s|{{TITLE}}|$_pg_title|g" \
             -e "s|{{AUTHOR}}||g" -e "s|{{DATE}}||g" \
             -e "s|{{PAGE_TYPE}}|static-page|g" -e "s|{{TIMESTAMP}}|$TIMESTAMP|g" \

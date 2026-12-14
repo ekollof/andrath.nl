@@ -35,6 +35,13 @@ build_posts() {
         fi
 
         sortable_date="$year-$month-$day $time"
+
+        # ISO 8601 UTC timestamp for article:published_time meta
+        if [ "$year" = "0000" ] || [ "$month" = "00" ] || [ "$day" = "00" ]; then
+            published_time=""
+        else
+            published_time="${year}-${month}-${day}T${time}Z"
+        fi
         post_dir="public/$year/$month/$day"
         mkdir -p "$post_dir"
         htmlfile="$post_dir/$(basename "$post" .ms).html"
@@ -76,6 +83,7 @@ build_posts() {
             -e "s|{{PAGE_TYPE}}|source-page|g" -e "s|{{TIMESTAMP}}|$TIMESTAMP|g" \
             -e "s|{{POST_URL}}|$post_url|g" \
             -e "s|{{SITE_URL}}|$SITE_URL|g" \
+            -e "s|{{PUBLISHED_TIME}}|$published_time|g" \
             -e "s|{{READ_TIME}}||g" \
             -e "/{{TAG_LINKS}}/d" \
             -e "/{{SIDEBAR_HTML}}/r temp_sidebar_html" -e "/{{SIDEBAR_HTML}}/d" \
@@ -140,6 +148,7 @@ build_posts() {
                 -e "s|{{TIMESTAMP}}|$TIMESTAMP|g" \
                 -e "s|{{POST_URL}}|$post_url|g" \
                 -e "s|{{SITE_URL}}|$SITE_URL|g" \
+                -e "s|{{PUBLISHED_TIME}}|$published_time|g" \
                 -e "s|{{READ_TIME}}|$read_time_str|g" \
                 -e "/{{TAG_LINKS}}/r temp_tag_links" -e "/{{TAG_LINKS}}/d" \
                 -e "/{{SIDEBAR_HTML}}/r temp_sidebar_html" -e "/{{SIDEBAR_HTML}}/d" \

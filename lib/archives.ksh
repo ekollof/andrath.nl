@@ -39,6 +39,8 @@ build_archives() {
 
         sed \
             -e "s|{{BLOG_NAME}}|$BLOG_NAME|g" \
+            -e "s|{{SITE_URL}}|$SITE_URL|g" \
+            -e "s|{{ARCHIVE_URL}}|$SITE_URL/$_yr/|g" \
             -e "s|{{ARCHIVE_LABEL}}|$_yr|g" \
             -e "s|{{TIMESTAMP}}|$TIMESTAMP|g" \
             -e "/{{SIDEBAR_HTML}}/r temp_sidebar_html" -e "/{{SIDEBAR_HTML}}/d" \
@@ -71,6 +73,8 @@ build_archives() {
 
         sed \
             -e "s|{{BLOG_NAME}}|$BLOG_NAME|g" \
+            -e "s|{{SITE_URL}}|$SITE_URL|g" \
+            -e "s|{{ARCHIVE_URL}}|$SITE_URL/$_yr/$_mo/|g" \
             -e "s|{{ARCHIVE_LABEL}}|$_label|g" \
             -e "s|{{TIMESTAMP}}|$TIMESTAMP|g" \
             -e "/{{SIDEBAR_HTML}}/r temp_sidebar_html" -e "/{{SIDEBAR_HTML}}/d" \
